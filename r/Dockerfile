@@ -20,7 +20,7 @@ RUN R -e "options(repos = c(RSPM = 'https://packagemanager.posit.co/cran/__linux
 # 作業ディレクトリを /home/shiny に設定するのが Hugging Face での安定パターンです
 WORKDIR /home/shiny
 COPY r/ .
-COPY python/ito_sites_clean_fixed.csv .
+# app_advanced.R は ito_sites_clean_fixed.csv がなければ ito_sites_clean.csv を読み込む
 COPY python/ito_sites_clean.csv .
 
 # 4. 権限の設定
