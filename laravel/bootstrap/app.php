@@ -1,5 +1,7 @@
 <?php
 
+use App\Http\Middleware\EnsureAdminIsEnabled;
+use App\Http\Middleware\EnsureUserIsAdmin;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -20,8 +22,8 @@ return Application::configure(basePath: dirname(__DIR__))
         }
 
         $middleware->alias([
-            'admin.enabled' => \App\Http\Middleware\EnsureAdminIsEnabled::class,
-            'admin' => \App\Http\Middleware\EnsureUserIsAdmin::class,
+            'admin.enabled' => EnsureAdminIsEnabled::class,
+            'admin' => EnsureUserIsAdmin::class,
         ]);
 
         // 未ログインで管理画面を開いたら、管理者ログイン画面へ。

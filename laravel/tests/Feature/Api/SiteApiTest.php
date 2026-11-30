@@ -144,7 +144,8 @@ class SiteApiTest extends TestCase
             $body = $this->getJson($uri)->assertOk()->getContent();
 
             $this->assertStringContainsString('"name":"平原遺跡"', $body);
-            $this->assertStringContainsString('"web":"http://localhost/sites/'.$site->id.'"', $body);
+            // APP_URL は環境ごとに違う（開発は http://localhost、.env.example は :8000）ので url() で組み立てる。
+            $this->assertStringContainsString('"web":"'.url('/sites/'.$site->id).'"', $body);
         }
     }
 
