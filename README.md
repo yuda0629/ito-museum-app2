@@ -49,6 +49,55 @@ Python（Streamlit）・R（Shiny）・PHP（Laravel 13）の 3 実装を収録�
 | pip / CRAN パッケージ | requirements.txt / install.packages() 参照 |
 | Docker（Laravel 版） | Docker Desktop または Colima（Docker Compose v2 対応） |
 
+## 構成図
+
+Laravel 版は、開発を Docker（Laravel Sail）、テストを GitHub Actions、公開を AWS Lambda で行っています。
+AWS のリソースは Terraform で管理しています。
+
+```mermaid
+flowchart LR
+    subgraph dev["開発（Mac）"]
+        direction TB
+        csv[/"遺跡データ CSV（27 件）"/]
+        sail["Laravel 13（Laravel Sail）<br/>画面・REST API・管理画面"]
+        mysql[("MySQL 8.4")]
+        tf["Terraform"]
+        csv -- "シーダー" --> mysql
+        sail --- mysql
+    end
+
+    subgraph gh["GitHub"]
+        direction TB
+        repo["リポジトリ"]
+        actions["GitHub Actions<br/>PHPUnit（MySQL・SQLite）・Pint"]
+        repo -- "push・PR ごと" --> actions
+    end
+
+    subgraph aws["AWS（ap-southeast-2）"]
+        direction TB
+        ecr["ECR<br/>コンテナイメージ"]
+        url["Lambda 関数 URL（HTTPS）"]
+        lambda["Lambda（arm64）<br/>Lambda Web Adapter<br/>Laravel 13＋SQLite（読み取り専用）"]
+        logs["CloudWatch Logs（14 日）"]
+        budget["Budgets（月 1 ドルで通知）"]
+        url --> lambda
+        ecr -- "イメージ" --> lambda
+        lambda --> logs
+    end
+
+    user(["閲覧者・API 利用者"])
+
+    sail -- "git push" --> repo
+    sail -- "docker build・push<br/>（CSV を SQLite に焼き込み）" --> ecr
+    tf -. "構成を管理" .-> aws
+    user -- "/sites・/api/v1/sites" --> url
+```
+
+- **公開環境は閲覧専用です。** 遺跡データはビルド時に CSV から SQLite に焼き込み、Lambda では読み取りだけを行います。
+  そのため管理画面（`/admin`）は開発環境だけで使い、公開環境では無効（404）にしています。
+- **Python（Streamlit）版**は Hugging Face Spaces、R（Shiny）版は手元で動かします（図は Laravel 版のみ）。
+- **費用は 0 円を目標にしています。** 常時起動のサーバーやロードバランサーを使わず、Lambda の無料枠の範囲で動かしています。
+
 ## 構成
 
 ```
