@@ -12,7 +12,8 @@ pinned: false
 # 伊都国遺跡デジタルアーカイブ
 
 福岡県糸島市に広がる伊都国の遺跡を地図上に可視化するプロジェクトです。  
-Python（Streamlit）と R（Shiny）の 2 実装を収録しています。
+Python（Streamlit）と R（Shiny）の 2 実装を収録しています。  
+`laravel/` には Laravel 13 版の開発環境（Laravel Sail）を用意しています。
 
 ## デモ
 
@@ -37,6 +38,7 @@ Python（Streamlit）と R（Shiny）の 2 実装を収録しています。
 | Python | 3.9 以上 |
 | R | 4.0 以上 |
 | pip / CRAN パッケージ | requirements.txt / install.packages() 参照 |
+| Docker（Laravel 版） | Docker Desktop または Colima（Docker Compose v2 対応） |
 
 ## 構成
 
@@ -54,6 +56,9 @@ Python（Streamlit）と R（Shiny）の 2 実装を収録しています。
 │   ├── app.R
 │   ├── app_advanced.R
 │   └── Dockerfile
+├── laravel/                 # Laravel 13 / Sail 開発環境
+│   ├── compose.yaml         # Sail（app / MySQL / Redis / Mailpit）
+│   └── .env.example
 ├── requirements.txt         # Spaces 用（python/ と同内容）
 ├── CONTRIBUTING.md
 └── README.md
@@ -94,12 +99,82 @@ shiny::runApp("r/app.R")
 
 起動後、コンソールに表示される `http://127.0.0.1:<ポート>` をブラウザで開いてください。
 
+### Laravel 版（Laravel Sail）
+
+Docker 上で PHP 8.5 / MySQL 8.4 / Redis / Mailpit が動きます。ローカルに PHP や Composer は不要です。
+
+#### 初回セットアップ
+
+```bash
+cd laravel
+cp .env.example .env
+```
+
+`.env` のデータベース設定を Sail 用に書き換えます。
+
+```dotenv
+APP_URL=http://localhost
+
+DB_CONNECTION=mysql
+DB_HOST=mysql
+DB_PORT=3306
+DB_DATABASE=laravel
+DB_USERNAME=sail
+DB_PASSWORD=password
+
+REDIS_HOST=redis
+MAIL_MAILER=smtp
+MAIL_HOST=mailpit
+MAIL_PORT=1025
+```
+
+Composer の依存パッケージを Docker 経由でインストールします（`vendor/` は Git 管理外のため）。
+ローカルに PHP / Composer がある場合は `composer install` だけでも構いません。
+
+```bash
+docker run --rm -u "$(id -u):$(id -g)" -v "$(pwd):/app" -w /app \
+  composer:2 composer install --ignore-platform-reqs
+```
+
+> Colima は既定でホームディレクトリ配下しか Docker に共有しません。リポジトリは
+> ホームディレクトリ配下に clone してください。
+
+コンテナを起動し、アプリケーションキーの生成とマイグレーションを行います。初回はアプリイメージのビルドに数十分かかることがあります。
+
+```bash
+./vendor/bin/sail up -d
+./vendor/bin/sail artisan key:generate
+./vendor/bin/sail artisan migrate
+```
+
+| URL | 内容 |
+|-----|------|
+| http://localhost | Laravel アプリ |
+| http://localhost:8025 | Mailpit（送信メールの確認） |
+
+> ポート 80 / 3306 / 6379 / 8025 が他のアプリと重なる場合は、`.env` に
+> `APP_PORT=8080` や `FORWARD_DB_PORT=33060` などを追加して変更できます。
+
+#### よく使うコマンド
+
+```bash
+./vendor/bin/sail up -d          # 起動
+./vendor/bin/sail down           # 停止
+./vendor/bin/sail artisan test   # テスト
+./vendor/bin/sail composer require <パッケージ>
+./vendor/bin/sail npm install && ./vendor/bin/sail npm run dev
+```
+
+> **Colima を使う場合**: Mac の再起動後は `colima start` で Docker を起動してから
+> `sail up` してください。
+
 ## 技術スタック
 
 | レイヤー | 技術 |
 |----------|------|
 | Python | Streamlit / Folium / pandas |
 | R | Shiny / leaflet |
+| PHP | Laravel 13 / Laravel Sail（MySQL 8.4・Redis・Mailpit） |
 | 地図タイル | OpenStreetMap |
 
 ## 🛠️ 技術的な詳細と工夫
