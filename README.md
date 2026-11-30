@@ -139,17 +139,25 @@ docker run --rm -u "$(id -u):$(id -g)" -v "$(pwd):/app" -w /app \
 > Colima は既定でホームディレクトリ配下しか Docker に共有しません。リポジトリは
 > ホームディレクトリ配下に clone してください。
 
-コンテナを起動し、アプリケーションキーの生成とマイグレーションを行います。初回はアプリイメージのビルドに数十分かかることがあります。
+コンテナを起動し、アプリケーションキーの生成、マイグレーション、遺跡データ（27 件）の取り込み、
+フロントエンド（Tailwind・Leaflet）のビルドを行います。初回はアプリイメージのビルドに数十分かかることがあります。
 
 ```bash
 ./vendor/bin/sail up -d
 ./vendor/bin/sail artisan key:generate
-./vendor/bin/sail artisan migrate
+./vendor/bin/sail artisan migrate --seed
+./vendor/bin/sail npm install
+./vendor/bin/sail npm run build
 ```
+
+> 遺跡データは `laravel/database/data/ito_sites.csv`（`data/ito_sites_master.csv` のコピー）から
+> 取り込みます。マスターを更新したらコピーし直して `./vendor/bin/sail artisan db:seed` を
+> 実行してください（何度実行しても重複しません）。
 
 | URL | 内容 |
 |-----|------|
-| http://localhost | Laravel アプリ |
+| http://localhost/sites | 遺跡一覧（地図・検索・時代/種類の絞り込み） |
+| http://localhost/sites/{id} | 遺跡の詳細 |
 | http://localhost:8025 | Mailpit（送信メールの確認） |
 
 > ポート 80 / 3306 / 6379 / 8025 が他のアプリと重なる場合は、`.env` に
@@ -162,8 +170,11 @@ docker run --rm -u "$(id -u):$(id -g)" -v "$(pwd):/app" -w /app \
 ./vendor/bin/sail down           # 停止
 ./vendor/bin/sail artisan test   # テスト
 ./vendor/bin/sail composer require <パッケージ>
-./vendor/bin/sail npm install && ./vendor/bin/sail npm run dev
+./vendor/bin/sail npm run dev    # フロントエンドを変更しながら確認
 ```
+
+> `sail up` したまま長時間経つと、まれにページが 500（`Failed opening required '/index.php'`）に
+> なることがあります。その場合は `./vendor/bin/sail restart laravel.test` で復旧します。
 
 > **Colima を使う場合**: Mac の再起動後は `colima start` で Docker を起動してから
 > `sail up` してください。
