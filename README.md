@@ -17,7 +17,8 @@ Python（Streamlit）・R（Shiny）・PHP（Laravel 13）の 3 実装を収録�
 ## サンプル画像
 <img width="1294" height="480" alt="b" src="https://github.com/user-attachments/assets/2f2218c9-891c-42b5-bd4f-4d77985827a2" />
 
-🗺️ [HuggingFace Spaces で試す](https://huggingface.co/spaces/yuda0629/ito-museum-app2)
+🗺️ [Python 版を試す（Hugging Face Spaces）](https://huggingface.co/spaces/yuda0629/ito-museum-app2)  
+🏺 [Laravel 版を試す（AWS Lambda）](https://xg3da4e3kfsxpxvvg7tdaxyshi0turhl.lambda-url.ap-southeast-2.on.aws/sites)
 
 
 ## 機能
@@ -198,34 +199,40 @@ docker run --rm -u "$(id -u):$(id -g)" -v "$(pwd):/app" -w /app \
 </details>
 
 <details>
-<summary><strong>Hugging Face Spaces で公開する</strong></summary>
+<summary><strong>AWS Lambda で公開する</strong></summary>
 
-`laravel/` だけを Docker の Space として公開します。公開用のイメージは `laravel/Dockerfile`
-（遺跡データを SQLite に焼き込み、ポート 7860 で起動）、Space の設定は `laravel/README.md` の先頭にあります。
+`laravel/Dockerfile` のイメージを、[Lambda Web Adapter](https://github.com/awslabs/aws-lambda-web-adapter) で
+そのまま Lambda（arm64）上で動かし、関数 URL で HTTPS 公開しています。遺跡データはイメージ内の SQLite に
+焼き込み済みで、実行時に書き込むキャッシュはすべて `/tmp` に置くため、読み取り専用の Lambda でも動きます。
 
-1. Hugging Face で **New Space** を作成し、SDK に **Docker**（Blank）を選ぶ（例: `ito-museum-laravel`）
-2. Space の **Settings → Variables and secrets** で Secret `APP_KEY` を追加する。値は次で生成する
+| リソース | 名前 |
+|---|---|
+| ECR リポジトリ | `ito-museum-laravel` |
+| Lambda 関数（arm64・512MB） | `ito-museum-laravel`（関数 URL・認証なし） |
+| IAM ロール | `ito-museum-laravel-lambda`（CloudWatch Logs への書き込みのみ） |
+| 予算アラート | `ito-museum-monthly-1usd`（月 1 ドル） |
 
-   ```bash
-   cd laravel && ./vendor/bin/sail artisan key:generate --show
-   ```
-
-3. リポジトリのルートで `laravel/` を Space に push する（初回は Space の初期コミットを置き換えるため `--force`）
-
-   ```bash
-   git remote add hf-laravel https://huggingface.co/spaces/<ユーザー名>/ito-museum-laravel
-   git push hf-laravel "$(git subtree split --prefix laravel)":refs/heads/main --force
-   ```
-
-   2 回目以降は `--force` を外して同じコマンドで更新できます。push 時のパスワードには
-   Hugging Face のアクセストークン（Write 権限）を使います。
-
-公開用イメージを手元で確認する場合:
+更新するときは、Apple Silicon の Mac でイメージをビルドして ECR に push し、Lambda のイメージを差し替えます。
+Lambda は複数の manifest をまとめた「イメージインデックス」を受け付けないため、arm64 本体のダイジェストを指定します。
 
 ```bash
 cd laravel
-docker build -t ito-laravel-space .
-docker run --rm -p 7860:7860 ito-laravel-space   # http://localhost:7860/sites
+ACC=$(aws sts get-caller-identity --query Account --output text)
+REPO=${ACC}.dkr.ecr.ap-southeast-2.amazonaws.com/ito-museum-laravel
+aws ecr get-login-password | docker login --username AWS --password-stdin ${ACC}.dkr.ecr.ap-southeast-2.amazonaws.com
+docker build -t ${REPO}:latest . && docker push ${REPO}:latest
+DIGEST=$(aws ecr batch-get-image --repository-name ito-museum-laravel --image-ids imageTag=latest \
+  --query 'images[0].imageManifest' --output text \
+  | python3 -c 'import sys,json; print(next(m["digest"] for m in json.load(sys.stdin)["manifests"] if m.get("platform",{}).get("architecture")=="arm64"))')
+aws lambda update-function-code --function-name ito-museum-laravel --image-uri ${REPO}@${DIGEST}
+```
+
+公開用イメージを手元で確認する場合（Lambda と同じく `/tmp` 以外を読み取り専用にして起動）:
+
+```bash
+cd laravel
+docker build -t ito-museum-laravel .
+docker run --rm --read-only --tmpfs /tmp -p 7860:7860 ito-museum-laravel   # http://localhost:7860/sites
 ```
 
 </details>
@@ -237,6 +244,7 @@ docker run --rm -p 7860:7860 ito-laravel-space   # http://localhost:7860/sites
 | Python | Streamlit / Folium / pandas |
 | R | Shiny / leaflet |
 | PHP | Laravel 13 / Laravel Sail（MySQL 8.4・Redis・Mailpit） |
+| インフラ（Laravel 版） | AWS Lambda（arm64・Lambda Web Adapter・関数 URL）/ ECR / IAM / Budgets |
 | 地図タイル | OpenStreetMap |
 
 ## 🛠️ 技術的な詳細と工夫

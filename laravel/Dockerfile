@@ -26,6 +26,10 @@ RUN npm run build
 # --- 3. 実行用イメージ -----------------------------------------------------------------
 FROM php:8.5-cli-bookworm
 
+# AWS Lambda で動かすときに、Lambda のリクエストを HTTP（ポート $PORT）に変換する拡張。
+# Lambda 以外（Docker・Hugging Face・Render など）では何もしない。
+COPY --from=public.ecr.aws/awsguru/aws-lambda-adapter:0.9.1 /lambda-adapter /opt/extensions/lambda-adapter
+
 # Spaces はコンテナを UID 1000 で動かすので、そのユーザーにファイルを持たせる。
 RUN useradd --create-home --uid 1000 user
 WORKDIR /app
@@ -46,7 +50,14 @@ ENV APP_NAME="伊都国遺跡デジタルアーカイブ" \
     QUEUE_CONNECTION=sync \
     TRUSTED_PROXIES=* \
     PHP_CLI_SERVER_WORKERS=4 \
-    PORT=7860
+    PORT=7860 \
+    APP_CONFIG_CACHE=/tmp/laravel-config.php \
+    APP_ROUTES_CACHE=/tmp/laravel-routes.php \
+    APP_EVENTS_CACHE=/tmp/laravel-events.php \
+    APP_SERVICES_CACHE=/tmp/laravel-services.php \
+    APP_PACKAGES_CACHE=/tmp/laravel-packages.php \
+    VIEW_COMPILED_PATH=/tmp/laravel-views
+# ↑ 実行時に書き込むキャッシュはすべて /tmp に置く（Lambda は /tmp 以外が読み取り専用のため）。
 
 USER user
 
