@@ -11,6 +11,8 @@ pinned: false
 
 # 伊都国遺跡デジタルアーカイブ
 
+[![Laravel tests](https://github.com/yuda0629/ito-museum-app2/actions/workflows/laravel-tests.yml/badge.svg)](https://github.com/yuda0629/ito-museum-app2/actions/workflows/laravel-tests.yml)
+
 福岡県糸島市に広がる伊都国の遺跡を地図上に可視化するプロジェクトです。  
 Python（Streamlit）・R（Shiny）・PHP（Laravel 13）の 3 実装を収録しています。
 
@@ -36,7 +38,7 @@ Python（Streamlit）・R（Shiny）・PHP（Laravel 13）の 3 実装を収録�
 - 遺跡データを MySQL に取り込み（マイグレーション・シーダー、再実行しても重複なし）
 - REST API（`/api/v1/sites`：一覧・詳細、絞り込み・ページ送り、不正な値は 422）
 - 管理画面（`/admin`：管理者ログイン、遺跡の登録・編集・削除、入力チェック）
-- PHPUnit による Feature テスト
+- PHPUnit による Feature テスト（GitHub Actions で push のたびに MySQL・SQLite の両方で自動実行、Pint でコード規約もチェック）
 
 ## 動作要件
 
