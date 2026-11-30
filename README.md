@@ -103,7 +103,8 @@ shiny::runApp("r/app.R")
 
 Docker 上で PHP 8.5 / MySQL 8.4 / Redis / Mailpit が動きます。ローカルに PHP や Composer は不要です。
 
-#### 初回セットアップ
+<details>
+<summary><strong>初回セットアップ</strong></summary>
 
 ```bash
 cd laravel
@@ -163,7 +164,10 @@ docker run --rm -u "$(id -u):$(id -g)" -v "$(pwd):/app" -w /app \
 > ポート 80 / 3306 / 6379 / 8025 が他のアプリと重なる場合は、`.env` に
 > `APP_PORT=8080` や `FORWARD_DB_PORT=33060` などを追加して変更できます。
 
-#### よく使うコマンド
+</details>
+
+<details>
+<summary><strong>よく使うコマンド</strong></summary>
 
 ```bash
 ./vendor/bin/sail up -d          # 起動
@@ -178,6 +182,8 @@ docker run --rm -u "$(id -u):$(id -g)" -v "$(pwd):/app" -w /app \
 
 > **Colima を使う場合**: Mac の再起動後は `colima start` で Docker を起動してから
 > `sail up` してください。
+
+</details>
 
 ## 技術スタック
 
