@@ -85,6 +85,31 @@ class SitePageTest extends TestCase
             ->assertSee('type=%E9%9B%86%E8%90%BD&amp;page=2', false);
     }
 
+    public function test_index_redirects_page_beyond_last_to_last_page_keeping_query(): void
+    {
+        Site::factory()->count(12)->create(['type' => '集落']);
+
+        $this->get(route('sites.index', ['type' => '集落', 'page' => 99]))
+            ->assertRedirect(route('sites.index', ['type' => '集落', 'page' => 2]));
+    }
+
+    public function test_index_redirects_page_beyond_last_to_first_page_when_no_results(): void
+    {
+        Site::factory()->create(['name' => '平原遺跡']);
+
+        $this->get(route('sites.index', ['q' => '存在しない遺跡', 'page' => 3]))
+            ->assertRedirect(route('sites.index', ['q' => '存在しない遺跡', 'page' => 1]));
+    }
+
+    public function test_index_last_page_itself_is_not_redirected(): void
+    {
+        Site::factory()->count(12)->create();
+
+        $this->get(route('sites.index', ['page' => 2]))
+            ->assertOk()
+            ->assertSee('12 件');
+    }
+
     public function test_index_shows_empty_message(): void
     {
         Site::factory()->create(['name' => '平原遺跡']);

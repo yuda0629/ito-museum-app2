@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Site;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
@@ -11,7 +12,7 @@ class SiteController extends Controller
 {
     private const PER_PAGE = 10;
 
-    public function index(Request $request): View
+    public function index(Request $request): View|RedirectResponse
     {
         $filters = [
             'q' => $this->stringQuery($request, 'q'),
@@ -25,8 +26,15 @@ class SiteController extends Controller
             ->ofPeriodGroup($filters['period_group'])
             ->orderBy('id');
 
+        $sites = (clone $query)->paginate(self::PER_PAGE)->withQueryString();
+
+        // 最終ページより後ろ（?page=99 など）は、件数表示と「該当なし」が食い違うので最終ページへ送る。
+        if ($sites->currentPage() > $sites->lastPage()) {
+            return redirect()->route('sites.index', [...$request->query(), 'page' => $sites->lastPage()]);
+        }
+
         return view('sites.index', [
-            'sites' => (clone $query)->paginate(self::PER_PAGE)->withQueryString(),
+            'sites' => $sites,
             'mapSites' => $this->toMapData($query->get()),
             'types' => Site::typeOptions(),
             'periodGroups' => Site::periodGroupOptions(),
