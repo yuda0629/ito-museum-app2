@@ -13,6 +13,9 @@ class SiteIndexRequest extends FormRequest
 
     public const MAX_PER_PAGE = 50;
 
+    /** これより大きいページ番号は、オフセット計算があふれて 500 になるため 422 にする。 */
+    public const MAX_PAGE = 1_000_000;
+
     /** @return array<string, list<string>> */
     public function rules(): array
     {
@@ -20,7 +23,7 @@ class SiteIndexRequest extends FormRequest
             'q' => ['nullable', 'string', 'max:100'],
             'type' => ['nullable', 'string', 'max:50'],
             'period_group' => ['nullable', 'string', 'max:50'],
-            'page' => ['nullable', 'integer', 'min:1'],
+            'page' => ['nullable', 'integer', 'min:1', 'max:'.self::MAX_PAGE],
             'per_page' => ['nullable', 'integer', 'min:1', 'max:'.self::MAX_PER_PAGE],
         ];
     }

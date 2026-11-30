@@ -88,6 +88,10 @@ class SiteApiTest extends TestCase
             'q が配列' => ['q[]=x', 'q'],
             'type が配列' => ['type[]=x', 'type'],
             'q が長すぎる' => ['q='.str_repeat('あ', 101), 'q'],
+            'page が巨大（オフセット計算があふれる）' => ['page=9223372036854775807', 'page'],
+            'page が上限超え' => ['page=1000001', 'page'],
+            'per_page が小数' => ['per_page=10.5', 'per_page'],
+            'page が指数表記' => ['page=1e3', 'page'],
         ];
     }
 
