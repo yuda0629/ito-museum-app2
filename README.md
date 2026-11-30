@@ -111,8 +111,6 @@ Docker 上で PHP 8.5 / MySQL 8.4 / Redis / Mailpit が動きます。ローカ�
 
 ![Laravel 版の遺跡詳細ページ](docs/images/laravel-sites-show.png)
 
-起動後は次の URL で確認できます（初回は下の「初回セットアップ」を先に行ってください）。
-
 | URL | 内容 |
 |-----|------|
 | http://localhost/sites | 遺跡一覧（地図・検索・時代/種類の絞り込み） |
