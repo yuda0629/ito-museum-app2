@@ -1,7 +1,8 @@
 <?php
 
+use App\Http\Controllers\SiteController;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/', function () {
-    return view('welcome');
-});
+Route::redirect('/', '/sites')->name('home');
+
+Route::resource('sites', SiteController::class)->only(['index', 'show']);
