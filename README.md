@@ -34,6 +34,7 @@ Python（Streamlit）・R（Shiny）・PHP（Laravel 13）の 3 実装を収録�
 - 一覧表のページ送り（10 件ずつ、検索条件を保持）
 - 遺跡ごとの詳細ページ（`/sites/{id}` で直接開ける、地図つき）
 - 遺跡データを MySQL に取り込み（マイグレーション・シーダー、再実行しても重複なし）
+- REST API（`/api/v1/sites`：一覧・詳細、絞り込み・ページ送り、不正な値は 422）
 - PHPUnit による Feature テスト
 
 ## 動作要件
@@ -121,6 +122,60 @@ Docker 上で PHP 8.5 / MySQL 8.4 / Redis / Mailpit が動きます。ローカ�
 | http://localhost/sites | 遺跡一覧（地図・検索・時代/種類の絞り込み） |
 | http://localhost/sites/{id} | 遺跡の詳細 |
 | http://localhost:8025 | Mailpit（送信メールの確認） |
+| http://localhost/api/v1/sites | REST API（下記） |
+
+#### REST API
+
+遺跡データを JSON で返す読み取り専用の API です（1 分あたり 60 回まで）。
+
+| メソッド | パス | 内容 |
+|---|---|---|
+| GET | `/api/v1/sites` | 遺跡の一覧（ページ送りつき） |
+| GET | `/api/v1/sites/{id}` | 遺跡の詳細。存在しない ID は 404 |
+
+一覧のクエリパラメーター（すべて省略可）:
+
+| パラメーター | 内容 | 例 |
+|---|---|---|
+| `q` | 遺跡名・種類・時代・説明の部分一致（100 文字まで） | `q=平原` |
+| `type` | 種類の完全一致 | `type=王墓` |
+| `period_group` | 時代区分の完全一致 | `period_group=古墳時代` |
+| `page` | ページ番号（1 以上） | `page=2` |
+| `per_page` | 1 ページの件数（1〜50、既定 10） | `per_page=20` |
+
+不正な値（`per_page=abc` など）は 422 と、どの項目が誤りかを `errors` で返します。
+
+```bash
+curl 'http://localhost/api/v1/sites?type=王墓&per_page=1'
+```
+
+```json
+{
+  "data": [
+    {
+      "id": 1,
+      "name": "三雲南小路遺跡",
+      "type": "王墓",
+      "period": "弥生後期",
+      "period_group": "弥生時代",
+      "description": "伊都国王墓クラスの中心的遺跡",
+      "location": { "lat": 33.5749, "lng": 130.1998 },
+      "marker_color": "red",
+      "links": {
+        "self": "http://localhost/api/v1/sites/1",
+        "web": "http://localhost/sites/1"
+      }
+    }
+  ],
+  "links": {
+    "first": "http://localhost/api/v1/sites?type=%E7%8E%8B%E5%A2%93&per_page=1&page=1",
+    "last": "http://localhost/api/v1/sites?type=%E7%8E%8B%E5%A2%93&per_page=1&page=2",
+    "prev": null,
+    "next": "http://localhost/api/v1/sites?type=%E7%8E%8B%E5%A2%93&per_page=1&page=2"
+  },
+  "meta": { "current_page": 1, "from": 1, "last_page": 2, "per_page": 1, "to": 1, "total": 2, "path": "http://localhost/api/v1/sites", "links": ["…"] }
+}
+```
 
 <details>
 <summary><strong>初回セットアップ</strong></summary>
