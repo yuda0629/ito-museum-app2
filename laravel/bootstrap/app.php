@@ -18,6 +18,14 @@ return Application::configure(basePath: dirname(__DIR__))
         if (filled($proxies = env('TRUSTED_PROXIES'))) {
             $middleware->trustProxies(at: $proxies);
         }
+
+        $middleware->alias([
+            'admin.enabled' => \App\Http\Middleware\EnsureAdminIsEnabled::class,
+            'admin' => \App\Http\Middleware\EnsureUserIsAdmin::class,
+        ]);
+
+        // 未ログインで管理画面を開いたら、管理者ログイン画面へ。
+        $middleware->redirectGuestsTo('/admin/login');
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(

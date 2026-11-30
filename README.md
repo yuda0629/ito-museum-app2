@@ -35,6 +35,7 @@ Python（Streamlit）・R（Shiny）・PHP（Laravel 13）の 3 実装を収録�
 - 遺跡ごとの詳細ページ（`/sites/{id}` で直接開ける、地図つき）
 - 遺跡データを MySQL に取り込み（マイグレーション・シーダー、再実行しても重複なし）
 - REST API（`/api/v1/sites`：一覧・詳細、絞り込み・ページ送り、不正な値は 422）
+- 管理画面（`/admin`：管理者ログイン、遺跡の登録・編集・削除、入力チェック）
 - PHPUnit による Feature テスト
 
 ## 動作要件
@@ -123,6 +124,19 @@ Docker 上で PHP 8.5 / MySQL 8.4 / Redis / Mailpit が動きます。ローカ�
 | http://localhost/sites/{id} | 遺跡の詳細 |
 | http://localhost:8025 | Mailpit（送信メールの確認） |
 | http://localhost/api/v1/sites | REST API（下記） |
+| http://localhost/admin/login | 管理画面（下記） |
+
+#### 管理画面
+
+管理者がログインして、遺跡の登録・編集・削除を行う画面です。一般の新規登録はなく、管理者は次のコマンドで作ります
+（パスワードはその場で 2 回入力します。既存のメールアドレスなら管理者にしてパスワードを設定し直します）。
+
+```bash
+./vendor/bin/sail artisan admin:create you@example.com --name=管理者
+```
+
+- ログインの試行は 1 分あたり 5 回まで。管理者以外のユーザーは管理画面に入れません（403）。
+- 公開環境（AWS Lambda）はデータを書き込めないため、管理画面は無効（`ADMIN_ENABLED=false` で 404）です。
 
 #### REST API
 

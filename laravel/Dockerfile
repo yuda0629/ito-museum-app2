@@ -50,6 +50,7 @@ ENV APP_NAME="伊都国遺跡デジタルアーカイブ" \
     CACHE_FILE_PATH=/tmp/laravel-cache \
     QUEUE_CONNECTION=sync \
     TRUSTED_PROXIES=* \
+    ADMIN_ENABLED=false \
     PHP_CLI_SERVER_WORKERS=4 \
     PORT=7860 \
     APP_CONFIG_CACHE=/tmp/laravel-config.php \
