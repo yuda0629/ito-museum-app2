@@ -135,7 +135,8 @@ Docker 上で PHP 8.5 / MySQL 8.4 / Redis / Mailpit が動きます。ローカ�
 ./vendor/bin/sail artisan admin:create you@example.com --name=管理者
 ```
 
-- ログインの試行は 1 分あたり 5 回まで。管理者以外のユーザーは管理画面に入れません（403）。
+- ログインの試行は、同じメールアドレスと IP の組み合わせで 1 分 5 回、同じメールアドレスへは IP を問わず 1 分 20 回まで。
+  管理者以外のユーザーは管理画面に入れません（403）。`admin:create` でパスワードを設定し直すと、ほかの端末のログインも切れます。
 - 公開環境（AWS Lambda）はデータを書き込めないため、管理画面は無効（`ADMIN_ENABLED=false` で 404）です。
 
 #### REST API

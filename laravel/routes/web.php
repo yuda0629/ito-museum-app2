@@ -15,10 +15,10 @@ Route::resource('sites', SiteController::class)->only(['index', 'show']);
 Route::prefix('admin')->name('admin.')->middleware('admin.enabled')->group(function () {
     Route::middleware('guest')->group(function () {
         Route::get('login', [LoginController::class, 'create'])->name('login');
-        Route::post('login', [LoginController::class, 'store'])->middleware('throttle:5,1')->name('login.store');
+        Route::post('login', [LoginController::class, 'store'])->middleware('throttle:admin-login')->name('login.store');
     });
 
-    Route::middleware(['auth', 'admin'])->group(function () {
+    Route::middleware(['auth', 'auth.session', 'admin'])->group(function () {
         Route::post('logout', [LoginController::class, 'destroy'])->name('logout');
         Route::resource('sites', AdminSiteController::class)->except(['show']);
     });

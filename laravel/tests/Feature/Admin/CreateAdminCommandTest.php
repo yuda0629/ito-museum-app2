@@ -39,6 +39,18 @@ class CreateAdminCommandTest extends TestCase
         $this->assertSame(1, User::count());
     }
 
+    public function test_resetting_the_password_invalidates_remember_me_logins(): void
+    {
+        $user = User::factory()->admin()->create(['email' => 'admin@example.com', 'remember_token' => 'old-remember-token']);
+
+        $this->artisan('admin:create', ['email' => 'admin@example.com'])
+            ->expectsQuestion('パスワード（8 文字以上）', 'brand-new-pass')
+            ->expectsQuestion('確認のため、もう一度入力してください', 'brand-new-pass')
+            ->assertSuccessful();
+
+        $this->assertNotSame('old-remember-token', $user->fresh()->remember_token);
+    }
+
     public function test_it_fails_when_passwords_do_not_match(): void
     {
         $this->artisan('admin:create', ['email' => 'admin@example.com'])

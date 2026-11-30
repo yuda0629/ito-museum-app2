@@ -5,6 +5,7 @@ namespace App\Console\Commands;
 use App\Models\User;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Validator;
+use Illuminate\Support\Str;
 
 /**
  * 管理者を作る（既にいるメールアドレスなら管理者にしてパスワードを設定し直す）。
@@ -45,6 +46,9 @@ class CreateAdmin extends Command
         $user->name = (string) $this->option('name');
         $user->password = $password;
         $user->is_admin = true;
+        // パスワードを設定し直したら「ログイン状態を保持する」も無効にする（盗まれたクッキー対策）。
+        // ほかの端末のセッションは、管理画面の auth.session ミドルウェアがパスワード変更を検知して切る。
+        $user->setRememberToken(Str::random(60));
         $user->save();
 
         $this->info("管理者 {$email} を".($user->wasRecentlyCreated ? '作成' : '更新').'しました。');

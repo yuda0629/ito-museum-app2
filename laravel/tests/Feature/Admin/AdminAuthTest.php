@@ -91,6 +91,32 @@ class AdminAuthTest extends TestCase
             ->assertStatus(429);
     }
 
+    public function test_changing_the_password_logs_out_existing_admin_sessions(): void
+    {
+        $admin = User::factory()->admin()->create();
+
+        $this->actingAs($admin)->get('/admin/sites')->assertOk();
+
+        $admin->forceFill(['password' => 'changed-by-admin-create'])->save();
+
+        $this->get('/admin/sites')->assertRedirect('/admin/login');
+        $this->assertGuest();
+    }
+
+    public function test_login_throttle_cannot_be_bypassed_by_spoofing_forwarded_ip(): void
+    {
+        // TRUSTED_PROXIES=* の環境では X-Forwarded-For を書き換えれば IP を偽れるので、
+        // 同じメールアドレスへの試行はIPに関係なく制限する。
+        for ($i = 1; $i <= 20; $i++) {
+            $this->withHeader('X-Forwarded-For', "203.0.113.{$i}")
+                ->post('/admin/login', ['email' => 'Admin@Example.com', 'password' => 'wrong']);
+        }
+
+        $this->withHeader('X-Forwarded-For', '203.0.113.99')
+            ->post('/admin/login', ['email' => 'admin@example.com', 'password' => 'wrong'])
+            ->assertStatus(429);
+    }
+
     public function test_admin_can_log_out(): void
     {
         $this->actingAs(User::factory()->admin()->create())
