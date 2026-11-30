@@ -12,8 +12,7 @@ pinned: false
 # 伊都国遺跡デジタルアーカイブ
 
 福岡県糸島市に広がる伊都国の遺跡を地図上に可視化するプロジェクトです。  
-Python（Streamlit）と R（Shiny）の 2 実装を収録しています。  
-`laravel/` には Laravel 13 版の開発環境（Laravel Sail）を用意しています。
+Python（Streamlit）・R（Shiny）・PHP（Laravel 13）の 3 実装を収録しています。
 
 ## サンプル画像
 <img width="1294" height="480" alt="b" src="https://github.com/user-attachments/assets/2f2218c9-891c-42b5-bd4f-4d77985827a2" />
@@ -27,6 +26,14 @@ Python（Streamlit）と R（Shiny）の 2 実装を収録しています。
 - キーワード検索（遺跡名・種類・時代・説明）
 - 時代フィルター（弥生・古墳・奈良など）
 - 遺跡詳細パネル（種類・時代・説明・座標）
+
+**Laravel 版で追加した機能**
+
+- 種類での絞り込み（キーワード・時代と組み合わせ可能）
+- 一覧表のページ送り（10 件ずつ、検索条件を保持）
+- 遺跡ごとの詳細ページ（`/sites/{id}` で直接開ける、地図つき）
+- 遺跡データを MySQL に取り込み（マイグレーション・シーダー、再実行しても重複なし）
+- PHPUnit による Feature テスト
 
 ## 動作要件
 
