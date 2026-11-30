@@ -103,6 +103,10 @@ shiny::runApp("r/app.R")
 
 Docker 上で PHP 8.5 / MySQL 8.4 / Redis / Mailpit が動きます。ローカルに PHP や Composer は不要です。
 
+| 遺跡一覧（地図・検索・絞り込み） | 遺跡の詳細 |
+|---|---|
+| ![Laravel 版の遺跡一覧ページ](docs/images/laravel-sites-index.png) | ![Laravel 版の遺跡詳細ページ](docs/images/laravel-sites-show.png) |
+
 起動後は次の URL で確認できます（初回は下の「初回セットアップ」を先に行ってください）。
 
 | URL | 内容 |
