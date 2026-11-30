@@ -103,6 +103,14 @@ shiny::runApp("r/app.R")
 
 Docker 上で PHP 8.5 / MySQL 8.4 / Redis / Mailpit が動きます。ローカルに PHP や Composer は不要です。
 
+起動後は次の URL で確認できます（初回は下の「初回セットアップ」を先に行ってください）。
+
+| URL | 内容 |
+|-----|------|
+| http://localhost/sites | 遺跡一覧（地図・検索・時代/種類の絞り込み） |
+| http://localhost/sites/{id} | 遺跡の詳細 |
+| http://localhost:8025 | Mailpit（送信メールの確認） |
+
 <details>
 <summary><strong>初回セットアップ</strong></summary>
 
@@ -154,12 +162,6 @@ docker run --rm -u "$(id -u):$(id -g)" -v "$(pwd):/app" -w /app \
 > 遺跡データは `laravel/database/data/ito_sites.csv`（`data/ito_sites_master.csv` のコピー）から
 > 取り込みます。マスターを更新したらコピーし直して `./vendor/bin/sail artisan db:seed` を
 > 実行してください（何度実行しても重複しません）。
-
-| URL | 内容 |
-|-----|------|
-| http://localhost/sites | 遺跡一覧（地図・検索・時代/種類の絞り込み） |
-| http://localhost/sites/{id} | 遺跡の詳細 |
-| http://localhost:8025 | Mailpit（送信メールの確認） |
 
 > ポート 80 / 3306 / 6379 / 8025 が他のアプリと重なる場合は、`.env` に
 > `APP_PORT=8080` や `FORWARD_DB_PORT=33060` などを追加して変更できます。
