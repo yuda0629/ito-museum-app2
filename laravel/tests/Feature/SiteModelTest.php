@@ -56,6 +56,17 @@ class SiteModelTest extends TestCase
         $this->assertSame(0, Site::keyword('_')->count());
     }
 
+    public function test_keyword_finds_names_containing_like_wildcards_literally(): void
+    {
+        Site::factory()->create(['name' => '100%遺跡']);
+        Site::factory()->create(['name' => '1000遺跡']);
+        Site::factory()->create(['name' => 'A_B遺跡']);
+        Site::factory()->create(['name' => 'AXB遺跡']);
+
+        $this->assertSame(['100%遺跡'], Site::keyword('100%')->pluck('name')->all());
+        $this->assertSame(['A_B遺跡'], Site::keyword('A_B')->pluck('name')->all());
+    }
+
     public function test_of_type_and_of_period_group_match_exactly(): void
     {
         Site::factory()->create(['name' => 'A', 'type' => '王墓', 'period_group' => '弥生時代']);

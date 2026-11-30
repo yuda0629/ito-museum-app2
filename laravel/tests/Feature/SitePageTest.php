@@ -158,6 +158,17 @@ class SitePageTest extends TestCase
             ->assertSee('130.1951');
     }
 
+    public function test_links_use_https_behind_a_tls_terminating_proxy(): void
+    {
+        $site = Site::factory()->create();
+
+        $this->withHeaders(['X-Forwarded-Proto' => 'https', 'X-Forwarded-Port' => '443'])
+            ->get(route('sites.index'))
+            ->assertOk()
+            ->assertSee('https:\/\/localhost\/sites\/'.$site->id, false)
+            ->assertDontSee('http:\/\/localhost\/sites\/'.$site->id, false);
+    }
+
     public function test_show_returns_404_for_missing(): void
     {
         $this->get('/sites/999999')->assertNotFound();

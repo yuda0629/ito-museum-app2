@@ -82,9 +82,10 @@ class Site extends Model
 
         $like = '%'.addcslashes($keyword, '\\%_').'%';
 
+        // SQLite の LIKE には既定のエスケープ文字がないため、ESCAPE を明示して MySQL と挙動をそろえる。
         $query->where(function (Builder $q) use ($like) {
             foreach (['name', 'type', 'period', 'description'] as $column) {
-                $q->orWhere($column, 'like', $like);
+                $q->orWhereRaw($q->getGrammar()->wrap($column).' like ? escape ?', [$like, '\\']);
             }
         });
     }

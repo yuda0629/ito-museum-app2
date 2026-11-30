@@ -12,7 +12,11 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        //
+        // TLS を終端するリバースプロキシ（Hugging Face Spaces など）の後ろで動かすときだけ、
+        // 環境変数 TRUSTED_PROXIES（"*" または IP のカンマ区切り）で X-Forwarded-* を信頼する。
+        if (filled($proxies = env('TRUSTED_PROXIES'))) {
+            $middleware->trustProxies(at: $proxies);
+        }
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(

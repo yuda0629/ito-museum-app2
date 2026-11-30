@@ -197,6 +197,39 @@ docker run --rm -u "$(id -u):$(id -g)" -v "$(pwd):/app" -w /app \
 
 </details>
 
+<details>
+<summary><strong>Hugging Face Spaces で公開する</strong></summary>
+
+`laravel/` だけを Docker の Space として公開します。公開用のイメージは `laravel/Dockerfile`
+（遺跡データを SQLite に焼き込み、ポート 7860 で起動）、Space の設定は `laravel/README.md` の先頭にあります。
+
+1. Hugging Face で **New Space** を作成し、SDK に **Docker**（Blank）を選ぶ（例: `ito-museum-laravel`）
+2. Space の **Settings → Variables and secrets** で Secret `APP_KEY` を追加する。値は次で生成する
+
+   ```bash
+   cd laravel && ./vendor/bin/sail artisan key:generate --show
+   ```
+
+3. リポジトリのルートで `laravel/` を Space に push する（初回は Space の初期コミットを置き換えるため `--force`）
+
+   ```bash
+   git remote add hf-laravel https://huggingface.co/spaces/<ユーザー名>/ito-museum-laravel
+   git push hf-laravel "$(git subtree split --prefix laravel)":refs/heads/main --force
+   ```
+
+   2 回目以降は `--force` を外して同じコマンドで更新できます。push 時のパスワードには
+   Hugging Face のアクセストークン（Write 権限）を使います。
+
+公開用イメージを手元で確認する場合:
+
+```bash
+cd laravel
+docker build -t ito-laravel-space .
+docker run --rm -p 7860:7860 ito-laravel-space   # http://localhost:7860/sites
+```
+
+</details>
+
 ## 技術スタック
 
 | レイヤー | 技術 |
