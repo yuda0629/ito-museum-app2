@@ -15,9 +15,6 @@ pinned: false
 Python（Streamlit）と R（Shiny）の 2 実装を収録しています。  
 `laravel/` には Laravel 13 版の開発環境（Laravel Sail）を用意しています。
 
-## デモ
-
-
 ## サンプル画像
 <img width="1294" height="480" alt="b" src="https://github.com/user-attachments/assets/2f2218c9-891c-42b5-bd4f-4d77985827a2" />
 
