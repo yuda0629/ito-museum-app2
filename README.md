@@ -348,6 +348,7 @@ terraform apply
 
 - 予算アラートは、クレジットを差し引く**前**の利用額で判定します（無料プランではクレジットで実費が 0 になり、通知が来ないため）。
 - Lambda のログは 14 日で消えます。
+- 常時起動の **ECS（Fargate）版**の Terraform も [`infra/terraform-ecs/`](infra/terraform-ecs/README.md) に用意しています（費用がかかるため未適用）。
 
 更新するときは、Apple Silicon の Mac でイメージをビルドして ECR に push し、Lambda のイメージを差し替えます。
 Lambda は複数の manifest をまとめた「イメージインデックス」を受け付けないため、arm64 本体のダイジェストを指定します。
@@ -381,7 +382,7 @@ docker run --rm --read-only --tmpfs /tmp -p 7860:7860 ito-museum-laravel   # htt
 | Python | Streamlit / Folium / pandas |
 | R | Shiny / leaflet |
 | PHP | Laravel 13 / Laravel Sail（MySQL 8.4・Redis・Mailpit） |
-| インフラ（Laravel 版） | AWS Lambda（arm64・Lambda Web Adapter・関数 URL）/ ECR / IAM / Budgets / CloudWatch Logs、Terraform で管理 |
+| インフラ（Laravel 版） | AWS Lambda（arm64・Lambda Web Adapter・関数 URL）/ ECR / IAM / Budgets / CloudWatch Logs、Terraform で管理（ECS on Fargate＋ALB 版のコードも用意） |
 | 地図タイル | OpenStreetMap |
 
 ## 🛠️ 技術的な詳細と工夫
