@@ -285,6 +285,21 @@ docker run --rm -u "$(id -u):$(id -g)" -v "$(pwd):/app" -w /app \
 | IAM ロール | `ito-museum-laravel-lambda`（CloudWatch Logs への書き込みのみ） |
 | 予算アラート | `ito-museum-monthly-1usd`（月 1 ドル） |
 
+AWS のリソースは `infra/terraform/` の Terraform で管理しています（手作業で作ったものを import で取り込み済み）。
+state はローカル（`infra/terraform/terraform.tfstate`、Git 対象外）に置き、`APP_KEY` を含むので共有しません。
+
+```bash
+cd infra/terraform
+cp terraform.tfvars.example terraform.tfvars   # 予算アラートの送り先を入れる
+aws login --region ap-southeast-2
+terraform init
+terraform plan    # 差分の確認
+terraform apply
+```
+
+- 予算アラートは、クレジットを差し引く**前**の利用額で判定します（無料プランではクレジットで実費が 0 になり、通知が来ないため）。
+- Lambda のログは 14 日で消えます。
+
 更新するときは、Apple Silicon の Mac でイメージをビルドして ECR に push し、Lambda のイメージを差し替えます。
 Lambda は複数の manifest をまとめた「イメージインデックス」を受け付けないため、arm64 本体のダイジェストを指定します。
 
@@ -317,7 +332,7 @@ docker run --rm --read-only --tmpfs /tmp -p 7860:7860 ito-museum-laravel   # htt
 | Python | Streamlit / Folium / pandas |
 | R | Shiny / leaflet |
 | PHP | Laravel 13 / Laravel Sail（MySQL 8.4・Redis・Mailpit） |
-| インフラ（Laravel 版） | AWS Lambda（arm64・Lambda Web Adapter・関数 URL）/ ECR / IAM / Budgets |
+| インフラ（Laravel 版） | AWS Lambda（arm64・Lambda Web Adapter・関数 URL）/ ECR / IAM / Budgets / CloudWatch Logs、Terraform で管理 |
 | 地図タイル | OpenStreetMap |
 
 ## 🛠️ 技術的な詳細と工夫
